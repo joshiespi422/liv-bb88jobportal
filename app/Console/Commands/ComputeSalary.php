@@ -15,7 +15,7 @@ class ComputeSalary extends Command
      *
      * @var string
      */
-    protected $signature = 'app:compute-salary';
+    protected $signature = 'salary:compute';
 
     /**
      * The console command description.
