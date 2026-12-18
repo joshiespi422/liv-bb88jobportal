@@ -14,14 +14,6 @@ class TimeLogSeeder extends Seeder
      */
     public function run(): void
     {
-        // Define the time slots
-        $timeSlots = [
-            ['time_in' => '08:00:00', 'time_out' => '10:00:00'],
-            ['time_in' => '10:15:00', 'time_out' => '12:00:00'],
-            ['time_in' => '13:00:00', 'time_out' => '15:00:00'],
-            ['time_in' => '15:15:00', 'time_out' => '17:00:00'],
-        ];
-
         // Get all users except super_admin
         $users = User::whereHas('userType', function ($query) {
             $query->where('type_name', '!=', 'super_admin');
@@ -38,15 +30,28 @@ class TimeLogSeeder extends Seeder
                 continue; // Skip this user entirely
             }
 
+            // Create time logs for each date
             foreach ($dates as $date) {
-                // 70% chance the user has logs for this specific day
+
+                // 90% chance the user has logs for this specific day
                 $hasLogsForDay = rand(1, 100) <= 90;
 
                 if (!$hasLogsForDay) {
-                    continue; // Skip this day for this user
+                    continue;
                 }
 
-                // Create time logs for each time slot
+                // Random first time-in between 08:00 AM and 09:50 AM
+                $firstTimeIn = Carbon::createFromTime(8, 0, 0)
+                    ->addMinutes(rand(0, 110))
+                    ->format('H:i:s');
+
+                $timeSlots = [
+                    ['time_in' => $firstTimeIn, 'time_out' => '10:00:00'],
+                    ['time_in' => '10:15:00', 'time_out' => '12:00:00'],
+                    ['time_in' => '13:00:00', 'time_out' => '15:00:00'],
+                    ['time_in' => '15:15:00', 'time_out' => '17:00:00'],
+                ];
+
                 foreach ($timeSlots as $slot) {
                     TimeLog::create([
                         'user_id' => $user->id,
