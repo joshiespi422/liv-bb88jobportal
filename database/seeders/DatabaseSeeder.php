@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             DummyDataSeeder::class,
             TimeLogSeeder::class,
+            OvertimeSeeder::class,
             CompanySeeder::class,
             ComplianceFormSeeder::class,
             CompanyComplianceFormSeeder::class
