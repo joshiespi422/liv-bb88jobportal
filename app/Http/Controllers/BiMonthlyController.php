@@ -120,9 +120,9 @@ class BiMonthlyController extends Controller
                     'absent'   => $report->absent,
                     'halfday'  => $report->halfday,
                     'holiday'  => implode(', ', $holidayParts) ?: '-',
-                    'lates'    => $report->lates,
-                    'overtime' => $report->overtime,
-                    'total'    => $report->total,
+                    'lates'    => $this->formatNumber($report->lates),
+                    'overtime' => $this->formatNumber($report->overtime),
+                    'total'    => $this->formatNumber($report->total, 1),  // 1 decimal only
                 ];
             });
 
@@ -134,5 +134,23 @@ class BiMonthlyController extends Controller
             ],
             'employees' => $employees,
         ]);
+    }
+
+    /**
+     * Format a numeric value for display.
+     * - 0 → "-"
+     * - trims trailing zeros (5.00 → "5", 2.50 → "2.5")
+     * - rounds to $precision decimals first
+     */
+    private function formatNumber($value, int $precision = 2): string
+    {
+        $number = round((float) $value, $precision);
+
+        if ($number == 0) {
+            return '-';
+        }
+
+        // Trim trailing zeros and a dangling decimal point
+        return rtrim(rtrim(number_format($number, $precision, '.', ''), '0'), '.');
     }
 }
